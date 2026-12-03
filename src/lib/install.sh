@@ -25,7 +25,7 @@ cp -a "$BACKUP_DIR/pvemanagerlib.js" "$JS_FILE"
 systemctl disable --now $UNIT_NAME 2>/dev/null || true
 rm -f "$UNIT_FILE" "$COLLECTOR" "$MOD_FILE"
 systemctl daemon-reload
-systemctl restart pvedaemon pveproxy
+systemctl reload-or-restart pvedaemon pveproxy
 echo "Proxmox restored."
 RESTOREEOF
   chmod +x "$BACKUP_DIR/RESTORE.sh"
@@ -99,8 +99,10 @@ do_install() {
 }
 
 restart_services() {
-  step "Restarting pvedaemon and pveproxy"
-  systemctl restart pvedaemon pveproxy || die "the restart failed"
+  # reload (hot re-exec), never restart: when this runs from the web UI Shell,
+  # apt and this script live in pvedaemon's cgroup and a restart kills them.
+  step "Reloading pvedaemon and pveproxy"
+  systemctl reload-or-restart pvedaemon pveproxy || die "the reload failed"
   sleep 3
   local svc
   for svc in pvedaemon pveproxy; do

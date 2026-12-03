@@ -27,7 +27,7 @@ rollback() {
     remove_collector
     echo "  removed: collector" >&2
   fi
-  systemctl restart pvedaemon pveproxy >/dev/null 2>&1 || true
+  systemctl reload-or-restart pvedaemon pveproxy >/dev/null 2>&1 || true
   echo -e "${YELLOW}  Proxmox was returned to its previous state.${NC}" >&2
   [ -n "$BACKUP_DIR" ] && echo "  Backup kept at: $BACKUP_DIR" >&2
   echo "" >&2
